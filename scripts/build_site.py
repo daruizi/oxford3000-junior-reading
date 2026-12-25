@@ -28,20 +28,113 @@ VOLUMES = [
 ]
 
 NAV_CSS = """
-.site-topnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 14px}
-.site-topnav a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:#0f766e;font-size:14px;font-weight:600;padding:5px 14px;border-radius:999px;border:1px solid #99f6e4;background:#fff}
-.site-topnav a:hover{background:#0f766e;color:#fff}
-.site-topnav .tn-side{display:flex;gap:8px}
-.site-topnav .tn-disabled{opacity:.4;pointer-events:none}
-.site-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
-.site-pager a{display:block;text-decoration:none;background:#fff;border:1px solid #e8f0ee;border-radius:16px;padding:16px 20px;box-shadow:0 4px 20px rgba(15,118,110,.08);color:#1f2937}
-.site-pager a:hover{border-color:#0f766e}
-.site-pager .pg-dir{display:block;font-size:13px;color:#6b7280;font-weight:600}
-.site-pager .pg-title{display:block;font-size:16px;font-weight:700;color:#115e59;margin-top:4px;line-height:1.4}
-.site-pager .pg-next{text-align:right}
-.site-pager .pg-home{grid-column:1/-1;text-align:center;padding:12px}
-.site-pager .pg-empty{visibility:hidden}
-@media (max-width:640px){.site-pager{grid-template-columns:1fr}.site-pager .pg-next{text-align:left}.site-pager .pg-empty{display:none}}
+.site-topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 16px;
+}
+.site-topnav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit-min, 44px);
+  gap: 6px;
+  text-decoration: none;
+  color: var(--text-primary, #1D1D1F);
+  font-size: var(--text-ui, 15px);
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--border-subtle, #E5E5EA);
+  background: var(--bg-surface, #FFFFFF);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.03));
+  transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+}
+.site-topnav a:hover {
+  background: var(--accent-soft, #EDF4FC);
+  border-color: var(--accent-border, #C2DCF8);
+  color: var(--accent, #0062CC);
+}
+.site-topnav .tn-side {
+  display: flex;
+  gap: 8px;
+}
+.site-topnav .tn-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+  box-shadow: none;
+}
+.site-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 28px;
+}
+.site-pager a {
+  display: block;
+  min-height: 48px;
+  text-decoration: none;
+  background: var(--bg-surface, #FFFFFF);
+  border: 1px solid var(--border-subtle, #E5E5EA);
+  border-radius: var(--radius-md, 12px);
+  padding: 18px 22px;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.03));
+  color: var(--text-primary, #1D1D1F);
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+.site-pager a:hover {
+  border-color: var(--accent-border, #C2DCF8);
+  box-shadow: var(--shadow-md, 0 4px 14px rgba(0, 0, 0, 0.06));
+}
+.site-pager a:hover .pg-title {
+  color: var(--accent, #0062CC);
+}
+.site-pager .pg-dir {
+  display: block;
+  font-size: var(--text-xs, 13px);
+  color: var(--text-secondary, #515154);
+  font-weight: 600;
+}
+.site-pager .pg-title {
+  display: block;
+  font-size: var(--text-body, 17px);
+  font-weight: 650;
+  color: var(--text-primary, #1D1D1F);
+  margin-top: 4px;
+  line-height: 1.45;
+  transition: color 0.16s;
+}
+.site-pager .pg-next {
+  text-align: right;
+}
+.site-pager .pg-home {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 20px;
+}
+.site-pager .pg-home .pg-title {
+  margin-top: 0;
+}
+.site-pager .pg-empty {
+  visibility: hidden;
+}
+@media (max-width: 640px) {
+  .site-pager {
+    grid-template-columns: 1fr;
+  }
+  .site-pager .pg-next {
+    text-align: left;
+  }
+  .site-pager .pg-empty {
+    display: none;
+  }
+}
 """.strip()
 
 
@@ -148,11 +241,12 @@ def main():
     for v in VOLUMES:
         files = sorted((LESSONS / v["id"]).glob("lesson*.html"),
                        key=lambda p: int(re.search(r"(\d+)", p.name).group(1)))
-        all_meta += [lesson_meta(p, v) for p in files]
-    for i, m in enumerate(all_meta):
-        prev = all_meta[i - 1] if i > 0 else None
-        nxt = all_meta[i + 1] if i + 1 < len(all_meta) else None
-        inject(m, prev, nxt)
+        vol_meta = [lesson_meta(p, v) for p in files]
+        for i, m in enumerate(vol_meta):
+            prev = vol_meta[i - 1] if i > 0 else None
+            nxt = vol_meta[i + 1] if i + 1 < len(vol_meta) else None
+            inject(m, prev, nxt)
+        all_meta += vol_meta
     build_index(all_meta)
     print(f"Built index.html and nav for {len(all_meta)} lessons.")
 
